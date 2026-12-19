@@ -1,9 +1,17 @@
+from django.db import transaction
 from django.shortcuts import get_object_or_404
-from rest_framework import generics
+
+from rest_framework import generics, status
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
 
 from .models import Conversation, Message
 from .serializers import ConversationSerializer, MessageSerializer
+from .services.gemini import GeminiService, GeminiServiceError
+
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 class ConversationListCreateView(generics.ListCreateAPIView):
@@ -38,10 +46,46 @@ class MessageListCreateView(generics.ListCreateAPIView):
     def get_queryset(self):
         return self.get_conversation().messages.all()
 
-    def perform_create(self, serializer):
+    def create(self, request, *args, **kwargs):
         conversation = self.get_conversation()
-        serializer.save(
-            conversation=conversation,
-            role=Message.Role.USER,
+
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        user_content = serializer.validated_data["content"]
+
+        try:
+            gemini_service = GeminiService()
+            assistant_content = gemini_service.generate_response(
+                conversation=conversation,
+                user_message=user_content,
+            )
+
+        except GeminiServiceError:
+            return Response(
+                {"detail": "Unable to generate a response. Please try again."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        with transaction.atomic():
+            user_message = Message.objects.create(
+                conversation=conversation,
+                role=Message.Role.USER,
+                content=user_content,
+            )
+
+            assistant_message = Message.objects.create(
+                conversation=conversation,
+                role=Message.Role.ASSISTANT,
+                content=assistant_content,
+            )
+
+            conversation.save(update_fields=("updated_at",))
+
+        return Response(
+            {
+                "user_message": MessageSerializer(user_message).data,
+                "assistant_message": MessageSerializer(assistant_message).data,
+            },
+            status=status.HTTP_201_CREATED,
         )
-        conversation.save(update_fields=("updated_at",))
