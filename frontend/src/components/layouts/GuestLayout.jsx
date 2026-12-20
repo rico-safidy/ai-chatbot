@@ -1,13 +1,15 @@
 import Navbar from "./Navbar";
+import Footer from "./Footer";
 import { Outlet } from "react-router-dom";
 
 function GuestLayout() {
   return (
     <>
       <Navbar />
-      <main className="w-full max-w-7xl mx-auto py-8">
+      <main className="">
         <Outlet />
       </main>
+      <Footer />
     </>
   );
 }
