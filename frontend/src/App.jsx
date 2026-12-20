@@ -1,13 +1,17 @@
-import { Play } from "lucide-react";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+import GuestLayout from "./components/layouts/GuestLayout";
+import Home from "./pages/Home";
 
 function App() {
   return (
     <>
-      <h1 className="text-red-500 font-bold text-2xl">Hello</h1>
-      <button className="btn btn-primary">
-        <Play size={16} />
-        Button
-      </button>
+      <BrowserRouter>
+        <Routes>
+          <Route element={<GuestLayout />}>
+            <Route path="/" element={<Home />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
     </>
   );
 }
