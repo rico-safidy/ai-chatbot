@@ -1,2 +1,55 @@
 @import "tailwindcss";
-@plugin "daisyui";
+
+@plugin "daisyui" {
+  themes: nexa --default;
+}
+
+@plugin "daisyui/theme" {
+  name: "nexa";
+  default: true;
+  prefersdark: false;
+  color-scheme: light;
+
+  /* Backgrounds */
+  --color-base-100: #ffffff;
+  --color-base-200: #f8fafc;
+  --color-base-300: #e2e8f0;
+  --color-base-content: #0f172a;
+
+  /* Brand colors */
+  --color-primary: #2563eb;
+  --color-primary-content: #ffffff;
+
+  --color-secondary: #0ea5e9;
+  --color-secondary-content: #ffffff;
+
+  --color-accent: #7c3aed;
+  --color-accent-content: #ffffff;
+
+  /* Neutral */
+  --color-neutral: #0f172a;
+  --color-neutral-content: #ffffff;
+
+  /* Status */
+  --color-info: #0ea5e9;
+  --color-info-content: #ffffff;
+
+  --color-success: #16a34a;
+  --color-success-content: #ffffff;
+
+  --color-warning: #f59e0b;
+  --color-warning-content: #0f172a;
+
+  --color-error: #dc2626;
+  --color-error-content: #ffffff;
+
+  /* Rounded corners */
+  --radius-selector: 0.75rem;
+  --radius-field: 0.75rem;
+  --radius-box: 1rem;
+
+  /* Other */
+  --border: 1px;
+  --depth: 1;
+  --noise: 0;
+}
