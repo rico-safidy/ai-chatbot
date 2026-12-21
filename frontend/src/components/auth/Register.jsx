@@ -1,6 +1,7 @@
 import { Lock, Mail } from "lucide-react";
 import TextInput from "../ui/forms/TextInput";
 import Modal from "../ui/Modal";
+import PrimaryButton from "../ui/PrimaryButton";
 
 function Register() {
   return (
@@ -11,7 +12,7 @@ function Register() {
         subtitle="Créer un nouveau compte"
       >
         <form>
-          <div className="mt-3">
+          <div className="space-y-4">
             <TextInput
               icon={<Mail size={20} />}
               id="register-email"
@@ -19,8 +20,6 @@ function Register() {
               type="email"
               placeholder="example@mail.com"
             />
-          </div>
-          <div className="my-3">
             <TextInput
               icon={<Lock size={20} />}
               id="register-password"
@@ -28,8 +27,6 @@ function Register() {
               type="password"
               placeholder="********"
             />
-          </div>
-          <div className="my-3">
             <TextInput
               icon={<Lock size={20} />}
               id="register-confirmPassword"
@@ -38,21 +35,21 @@ function Register() {
               placeholder="********"
             />
           </div>
-          <button type="submit" className="btn btn-primary w-full mt-4">
+          <PrimaryButton type="submit" className="mt-6 w-full">
             Créer un compte
-          </button>
+          </PrimaryButton>
         </form>
 
-        <div className="divider"></div>
+        <div className="my-6 h-px bg-white/[0.08]" />
 
-        <p className="text-sm text-base-content/70 mt-4 text-center">
+        <p className="text-center text-sm text-slate-400">
           Vous avez déjà un compte ?{" "}
           <button
             onClick={() => {
               document.getElementById("registerModal").close();
               document.getElementById("loginModal").showModal();
             }}
-            className="text-primary font-semibold cursor-pointer"
+            className="font-semibold text-blue-300 transition hover:text-blue-200"
           >
             Se connecter
           </button>
