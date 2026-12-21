@@ -18,10 +18,13 @@ function Hero() {
         </p>
       </div>
       <div className="flex justify-center mt-6">
-        <a href="/register" className="btn btn-primary mr-4">
+        <button
+          className="btn btn-primary"
+          onClick={() => document.getElementById("registerModal").showModal()}
+        >
           Commencez gratuitement
           <MoveRight />
-        </a>
+        </button>
       </div>
     </div>
   );

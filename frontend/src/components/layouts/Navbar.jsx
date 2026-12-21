@@ -11,7 +11,10 @@ function Navbar() {
         </Link>
 
         <div className="flex-none gap-3">
-          <button className="btn btn-primary">
+          <button
+            className="btn btn-primary"
+            onClick={() => document.getElementById("loginModal").showModal()}
+          >
             <LogIn size={18} />
             Se connecter
           </button>
