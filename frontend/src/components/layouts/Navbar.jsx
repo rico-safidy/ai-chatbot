@@ -1,4 +1,4 @@
-import { LogIn } from "lucide-react";
+import { LogIn, MessageCircle } from "lucide-react";
 import { Link } from "react-router-dom";
 import AppLogo from "../ui/AppLogo";
 
@@ -17,13 +17,22 @@ function Navbar() {
           <AppLogo />
         </Link>
 
-        <button
-          className="btn h-10 min-h-10 rounded-xl border border-blue-300/20 bg-blue-500/10 px-3.5 text-sm font-medium text-blue-100 shadow-none transition hover:border-blue-300/35 hover:bg-blue-500/20 sm:px-4"
-          onClick={() => document.getElementById("loginModal").showModal()}
-        >
-          <LogIn size={17} />
-          <span>Se connecter</span>
-        </button>
+        <div className="flex items-center gap-2 sm:gap-3">
+          <Link
+            to="/conversation"
+            className="btn h-10 min-h-10 rounded-xl border border-white/10 bg-white/[0.04] px-3 text-sm font-medium text-slate-200 shadow-none transition hover:border-blue-300/25 hover:bg-blue-500/10 hover:text-blue-100 sm:px-4"
+          >
+            <MessageCircle size={17} />
+            <span>Conversation</span>
+          </Link>
+          <button
+            className="btn h-10 min-h-10 rounded-xl border border-blue-300/20 bg-blue-500/10 px-3.5 text-sm font-medium text-blue-100 shadow-none transition hover:border-blue-300/35 hover:bg-blue-500/20 sm:px-4"
+            onClick={() => document.getElementById("loginModal").showModal()}
+          >
+            <LogIn size={17} />
+            <span>Se connecter</span>
+          </button>
+        </div>
       </nav>
     </header>
   );

@@ -1,0 +1,112 @@
+import { CircleUserRound, Menu, Sparkles, X } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Link, Outlet } from "react-router-dom";
+import ConversationSidebar from "../conversation/ConversationSidebar";
+
+const initialConversations = [];
+
+function AuthenticatedLayout() {
+  const [conversations, setConversations] = useState(initialConversations);
+  const [activeId, setActiveId] = useState(null);
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const activeConversation = useMemo(
+    () => conversations.find((conversation) => conversation.id === activeId),
+    [activeId, conversations],
+  );
+
+  const handleNewConversation = () => {
+    const newConversation = {
+      id: `conversation-${Date.now()}`,
+      title: "Nouvelle discussion",
+    };
+
+    setConversations((current) => [newConversation, ...current]);
+    setActiveId(newConversation.id);
+    setIsDrawerOpen(false);
+  };
+
+  const handleSelectConversation = (conversationId) => {
+    setActiveId(conversationId);
+    setIsDrawerOpen(false);
+  };
+
+  return (
+    <div className="flex h-screen h-dvh flex-col overflow-hidden bg-[#080d1b] text-white">
+      <header className="relative z-30 flex h-16 shrink-0 items-center justify-between border-b border-white/[0.07] bg-[#080d1b]/90 px-4 backdrop-blur-xl sm:px-6">
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setIsDrawerOpen((isOpen) => !isOpen)}
+            aria-label={
+              isDrawerOpen ? "Fermer les discussions" : "Ouvrir les discussions"
+            }
+            aria-expanded={isDrawerOpen}
+            className="grid h-9 w-9 place-items-center rounded-xl border border-white/10 text-slate-300 transition hover:bg-white/[0.06] md:hidden"
+          >
+            {isDrawerOpen ? <X size={18} /> : <Menu size={18} />}
+          </button>
+          <Link to={"/"} className="flex items-center gap-3">
+            <div className="grid h-9 w-9 place-items-center rounded-xl bg-blue-500/15 text-blue-300">
+              <Sparkles size={18} />
+            </div>
+            <div>
+              <p className="text-sm font-semibold tracking-tight">Nexa AI</p>
+              <p className="flex items-center gap-1.5 text-xs text-emerald-300">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                Actif
+              </p>
+            </div>
+          </Link>
+        </div>
+
+        <button
+          type="button"
+          className="flex items-center gap-2.5 rounded-xl border border-white/[0.08] bg-white/[0.035] py-1.5 pl-1.5 pr-3 transition hover:border-white/15 hover:bg-white/[0.06]"
+        >
+          <span className="grid h-8 w-8 place-items-center rounded-lg bg-linear-to-br from-blue-400 to-violet-500 text-xs font-semibold text-white">
+            U
+          </span>
+          <span className="hidden text-left sm:block">
+            <span className="block text-xs font-medium text-slate-200">
+              Utilisateur
+            </span>
+            <span className="block text-[11px] text-slate-500">Profil</span>
+          </span>
+          <CircleUserRound size={16} className="text-slate-500 sm:hidden" />
+        </button>
+      </header>
+
+      <div className="relative flex min-h-0 flex-1">
+        <ConversationSidebar
+          conversations={conversations}
+          activeId={activeId}
+          onSelect={handleSelectConversation}
+          onNew={handleNewConversation}
+          className="hidden md:block"
+        />
+        {isDrawerOpen && (
+          <div className="absolute inset-0 z-20 flex bg-black/55 md:hidden">
+            <ConversationSidebar
+              conversations={conversations}
+              activeId={activeId}
+              onSelect={handleSelectConversation}
+              onNew={handleNewConversation}
+              className="w-[min(19rem,85vw)] border-r shadow-2xl shadow-black/40"
+            />
+            <button
+              type="button"
+              aria-label="Fermer les discussions"
+              onClick={() => setIsDrawerOpen(false)}
+              className="min-w-0 flex-1"
+            />
+          </div>
+        )}
+        <main className="min-h-0 min-w-0 flex-1 overflow-hidden">
+          <Outlet context={{ activeConversation, activeId }} />
+        </main>
+      </div>
+    </div>
+  );
+}
+
+export default AuthenticatedLayout;
