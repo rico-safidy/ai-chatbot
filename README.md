@@ -10,8 +10,6 @@ Nexa AI permet de créer un compte, de se connecter et d’échanger avec un ass
 |:---:|:---:|
 | ![Page d’accueil de Nexa AI](docs/images/accueil.png) | ![Page de conversation de Nexa AI](docs/images/conversation.png) |
 
-> Place les deux captures dans `docs/images/` sous les noms `accueil.png` et `conversation.png` pour afficher les aperçus ci-dessus.
-
 ## Technologies
 
 - **Frontend :** React, Vite, React Router, Tailwind CSS et DaisyUI
