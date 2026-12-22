@@ -1,4 +1,4 @@
-import { Sparkles, X } from "lucide-react";
+import { X } from "lucide-react";
 import logo from "../../../public/favicon.svg";
 
 function Modal({ children, id, title = "", subtitle = "", onClose }) {
