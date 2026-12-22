@@ -1,4 +1,5 @@
 import { Sparkles, X } from "lucide-react";
+import logo from "../../../public/favicon.svg";
 
 function Modal({ children, id, title = "", subtitle = "", onClose }) {
   return (
@@ -25,10 +26,8 @@ function Modal({ children, id, title = "", subtitle = "", onClose }) {
         </form>
 
         <div className="relative">
-          <div className="mb-5 grid h-12 w-12 place-items-center rounded-2xl border border-blue-300/10 bg-blue-400/10 text-blue-300">
-            <Sparkles size={21} />
-          </div>
-          <h3 id={`${id}-title`} className="text-2xl font-semibold tracking-tight">
+          <img src={logo} alt="logo" className="w-6 h-6" />
+          <h3 id={`${id}-title`} className="mt-3 text-2xl font-semibold tracking-tight">
             {title}
           </h3>
           <p id={`${id}-description`} className="mt-2 text-sm leading-6 text-slate-400">
