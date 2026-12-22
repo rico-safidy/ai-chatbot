@@ -114,6 +114,11 @@ export const api = {
       method: "POST",
       body: title ? { title } : {},
     }),
+  updateConversation: (conversationId, data) =>
+    request(`/chat/conversations/${conversationId}/`, {
+      method: "PATCH",
+      body: data,
+    }),
   messages: (conversationId) =>
     request(`/chat/conversations/${conversationId}/messages/`),
   sendMessage: (conversationId, content) =>

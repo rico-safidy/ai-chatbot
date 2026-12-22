@@ -8,10 +8,17 @@ import {
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 import { api } from "../services/api";
+import { conversationTitleFromMessage } from "../utils/conversationTitle";
 
 function Conversation() {
-  const { activeConversation, activeId, user, isReady, conversationError } =
-    useOutletContext();
+  const {
+    activeConversation,
+    activeId,
+    user,
+    isReady,
+    conversationError,
+    onConversationUpsert,
+  } = useOutletContext();
   const [messageData, setMessageData] = useState({
     userId: null,
     conversationId: null,
@@ -24,14 +31,16 @@ function Conversation() {
     [isCurrentMessageData, messageData.items],
   );
   const messageError = isCurrentMessageData ? messageData.error : "";
-  const isLoading = Boolean(activeId && user && !isCurrentMessageData);
+  const isLoading = Boolean(
+    activeId && user && !activeConversation?.isDraft && !isCurrentMessageData,
+  );
   const [isSending, setIsSending] = useState(false);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState("");
   const messagesRef = useRef(null);
 
   useEffect(() => {
-    if (!activeId || !user) return;
+    if (!activeId || !user || activeConversation?.isDraft) return;
 
     let isMounted = true;
     api.messages(activeId)
@@ -47,7 +56,7 @@ function Conversation() {
     return () => {
       isMounted = false;
     };
-  }, [activeId, user]);
+  }, [activeId, activeConversation?.isDraft, user]);
 
   useEffect(() => {
     if (!isLoading && messagesRef.current) {
@@ -58,27 +67,50 @@ function Conversation() {
   const handleSubmit = async (event) => {
     event.preventDefault();
     const content = draft.trim();
-    if (!content || !activeId || !user || isSending) return;
+    if (!content || !user || isSending || isLoading) return;
 
-    setDraft("");
     setError("");
     setIsSending(true);
+    let conversation = activeConversation;
+    const replaceId = conversation?.isDraft ? conversation.id : null;
+    let shouldUpsertConversation = false;
     try {
-      const result = await api.sendMessage(activeId, content);
+      if (!conversation || conversation.isDraft) {
+        conversation = await api.createConversation(
+          conversationTitleFromMessage(content),
+        );
+        shouldUpsertConversation = true;
+      } else if (
+        messages.length === 0 &&
+        (!conversation.title || conversation.title === "Nouvelle discussion")
+      ) {
+        conversation = await api.updateConversation(conversation.id, {
+          title: conversationTitleFromMessage(content),
+        });
+        shouldUpsertConversation = true;
+      }
+
+      const result = await api.sendMessage(conversation.id, content);
       setMessageData((current) => ({
         userId: user.id,
-        conversationId: activeId,
+        conversationId: conversation.id,
         items: [
-          ...(current.userId === user.id && current.conversationId === activeId
+          ...(current.userId === user.id && current.conversationId === conversation.id
             ? current.items
-            : []),
+            : messages),
           result.user_message,
           result.assistant_message,
         ],
         error: "",
       }));
+      setDraft("");
+      if (shouldUpsertConversation) {
+        onConversationUpsert(conversation, replaceId);
+      }
     } catch (requestError) {
-      setDraft(content);
+      if (shouldUpsertConversation) {
+        onConversationUpsert(conversation, replaceId);
+      }
       setError(requestError.message);
     } finally {
       setIsSending(false);
@@ -144,10 +176,10 @@ function Conversation() {
               <MessageSquare size={23} />
             </div>
             <h2 className="mt-5 text-lg font-semibold text-slate-200">
-              Aucune discussion sélectionnée
+              Commencez une nouvelle discussion
             </h2>
             <p className="mt-2 max-w-sm text-sm leading-6 text-slate-500">
-              Créez une nouvelle discussion avec le bouton + dans le sidebar.
+              Écrivez votre premier message ci-dessous ; la discussion sera créée après son envoi.
             </p>
           </div>
         ) : isLoading ? (
@@ -158,7 +190,9 @@ function Conversation() {
           <div className="flex min-h-[30vh] flex-col items-center justify-center text-center">
             <Sparkles size={22} className="text-blue-300" />
             <p className="mt-3 text-sm text-slate-400">
-              Envoyez un message pour commencer cette conversation.
+              {activeConversation?.isDraft
+                ? "Votre discussion sera créée avec le premier message envoyé."
+                : "Envoyez un message pour commencer cette conversation."}
             </p>
           </div>
         ) : (
@@ -227,12 +261,12 @@ function Conversation() {
               event.currentTarget.form?.requestSubmit();
             }
           }}
-          disabled={!user || !activeConversation || isSending}
+          disabled={!user || isSending || isLoading}
           placeholder={
             !user
               ? "Connectez-vous pour écrire un message..."
-              : !activeConversation
-                ? "Créez ou sélectionnez une discussion..."
+              : !activeConversation || activeConversation.isDraft
+                ? "Votre premier message créera une discussion..."
                 : "Écrivez votre message..."
           }
           className="max-h-40 min-h-16 w-full resize-none bg-transparent px-3 py-2 text-sm leading-6 text-white outline-none placeholder:text-slate-500 disabled:cursor-not-allowed disabled:opacity-60"
@@ -241,7 +275,7 @@ function Conversation() {
           <button
             type="submit"
             aria-label="Envoyer le message"
-            disabled={!user || !activeConversation || !draft.trim() || isSending}
+            disabled={!user || !draft.trim() || isSending || isLoading}
             className="grid h-9 w-9 place-items-center rounded-xl bg-blue-500 text-white shadow-md shadow-blue-500/20 transition hover:bg-blue-400 disabled:cursor-not-allowed disabled:opacity-40"
           >
             <ArrowUp size={17} />

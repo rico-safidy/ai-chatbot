@@ -66,28 +66,38 @@ function AuthenticatedLayout() {
     };
   }, [isReady, user]);
 
-  const handleNewConversation = async () => {
+  const handleNewConversation = () => {
     if (!user) {
-      setConversationData((current) => ({
-        ...current,
-        error: "Connectez-vous depuis l’accueil pour créer une discussion.",
-      }));
       setIsDrawerOpen(false);
       return;
     }
 
-    try {
-      const conversation = await api.createConversation("Nouvelle discussion");
-      setConversationData((current) => ({
-        userId: user.id,
-        items: [conversation, ...current.items],
-        error: "",
-      }));
-      setActiveId(conversation.id);
-      setIsDrawerOpen(false);
-    } catch (error) {
-      setConversationData((current) => ({ ...current, error: error.message }));
-    }
+    const conversation = {
+      id: `draft-${Date.now()}`,
+      title: "Nouvelle discussion",
+      isDraft: true,
+    };
+    setConversationData((current) => ({
+      userId: user.id,
+      items: [conversation, ...current.items.filter((item) => !item.isDraft)],
+      error: "",
+    }));
+    setActiveId(conversation.id);
+    setIsDrawerOpen(false);
+  };
+
+  const handleConversationUpsert = (conversation, replaceId = null) => {
+    setConversationData((current) => ({
+      userId: user.id,
+      items: [
+        conversation,
+        ...current.items.filter(
+          (item) => item.id !== conversation.id && item.id !== replaceId,
+        ),
+      ],
+      error: "",
+    }));
+    setActiveId(conversation.id);
   };
 
   const handleSelectConversation = (conversationId) => {
@@ -188,7 +198,14 @@ function AuthenticatedLayout() {
         )}
         <main className="min-h-0 min-w-0 flex-1 overflow-hidden">
           <Outlet
-            context={{ activeConversation, activeId, user, isReady, conversationError }}
+            context={{
+              activeConversation,
+              activeId,
+              user,
+              isReady,
+              conversationError,
+              onConversationUpsert: handleConversationUpsert,
+            }}
           />
         </main>
       </div>

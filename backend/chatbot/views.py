@@ -14,6 +14,13 @@ import logging
 logger = logging.getLogger(__name__)
 
 
+def _title_from_message(content):
+    title = " ".join(content.split())
+    if len(title) > 60:
+        return f"{title[:59].rstrip()}…"
+    return title
+
+
 class ConversationListCreateView(generics.ListCreateAPIView):
     serializer_class = ConversationSerializer
     permission_classes = [IsAuthenticated]
@@ -68,6 +75,14 @@ class MessageListCreateView(generics.ListCreateAPIView):
             )
 
         with transaction.atomic():
+            update_fields = ["updated_at"]
+            if not conversation.messages.exists() and conversation.title in (
+                "",
+                "Nouvelle discussion",
+            ):
+                conversation.title = _title_from_message(user_content)
+                update_fields.append("title")
+
             user_message = Message.objects.create(
                 conversation=conversation,
                 role=Message.Role.USER,
@@ -80,7 +95,7 @@ class MessageListCreateView(generics.ListCreateAPIView):
                 content=assistant_content,
             )
 
-            conversation.save(update_fields=("updated_at",))
+            conversation.save(update_fields=tuple(update_fields))
 
         return Response(
             {
