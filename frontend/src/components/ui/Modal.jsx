@@ -1,8 +1,14 @@
 import { Sparkles, X } from "lucide-react";
 
-function Modal({ children, id, title = "", subtitle = "" }) {
+function Modal({ children, id, title = "", subtitle = "", onClose }) {
   return (
-    <dialog id={id} className="modal bg-black/60 backdrop-blur-sm">
+    <dialog
+      id={id}
+      onClose={onClose}
+      aria-labelledby={`${id}-title`}
+      aria-describedby={`${id}-description`}
+      className="modal bg-black/60 backdrop-blur-sm"
+    >
       <div className="modal-box relative w-[calc(100%-2rem)] max-w-md overflow-hidden rounded-3xl border border-white/10 bg-[#101728] p-6 text-white shadow-2xl shadow-black/50 sm:p-8">
         <div
           aria-hidden="true"

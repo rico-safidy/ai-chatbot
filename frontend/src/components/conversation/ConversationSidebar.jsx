@@ -5,6 +5,8 @@ function ConversationSidebar({
   activeId,
   onSelect,
   onNew,
+  isLoading = false,
+  error = "",
   className = "",
 }) {
   return (
@@ -27,7 +29,13 @@ function ConversationSidebar({
       </div>
 
       <div className="hide-scrollbar min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain px-3 pb-3 md:py-3">
-        {conversations.length === 0 ? (
+        {error ? (
+          <p role="alert" className="m-2 rounded-xl border border-red-400/15 bg-red-400/[0.06] p-3 text-xs leading-5 text-red-200">
+            {error}
+          </p>
+        ) : isLoading ? (
+          <p className="px-3 py-4 text-xs text-slate-500">Chargement des discussions...</p>
+        ) : conversations.length === 0 ? (
           <div className="mx-1 mt-3 rounded-xl border border-dashed border-white/10 bg-white/[0.02] px-4 py-5 text-center">
             <div className="mx-auto grid h-9 w-9 place-items-center rounded-xl bg-blue-400/10 text-blue-300/70">
               <MessageSquare size={16} />
