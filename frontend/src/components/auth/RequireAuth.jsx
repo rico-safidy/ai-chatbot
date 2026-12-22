@@ -13,7 +13,7 @@ function RequireAuth({ children }) {
   }
 
   if (!user) {
-    return <Navigate to="/" replace state={{ requireLogin: true }} />;
+    return <Navigate to="/" replace />;
   }
 
   return children;
