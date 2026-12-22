@@ -1,6 +1,5 @@
 import {
   ArrowUp,
-  Bot,
   Copy,
   LoaderCircle,
   MessageSquare,
@@ -10,6 +9,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 import { api } from "../services/api";
 import { conversationTitleFromMessage } from "../utils/conversationTitle";
+import logo from "../../public/favicon.svg";
 
 function Conversation() {
   const {
@@ -215,8 +215,8 @@ function Conversation() {
                 </div>
               ) : (
                 <article key={message.id} className="flex gap-3 sm:gap-4">
-                  <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-linear-to-br from-blue-400 to-violet-500 text-white shadow-lg shadow-blue-500/15">
-                    <Bot size={18} />
+                  <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-blue-300/10 bg-blue-500/15 shadow-lg shadow-blue-500/10">
+                    <img src={logo} alt="" className="h-5 w-5" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="mb-2 text-sm font-medium text-slate-200">

@@ -1,9 +1,10 @@
-import { CircleUserRound, LogOut, Menu, Sparkles, X } from "lucide-react";
+import { CircleUserRound, LogOut, Menu, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link, Outlet } from "react-router-dom";
 import ConversationSidebar from "../conversation/ConversationSidebar";
 import { useAuth } from "../../context/useAuth";
 import { api } from "../../services/api";
+import logo from "../../../public/favicon.svg";
 
 function AuthenticatedLayout() {
   const [conversationData, setConversationData] = useState({
@@ -16,11 +17,14 @@ function AuthenticatedLayout() {
   const [apiStatus, setApiStatus] = useState("checking");
   const { user, isReady, requestLogout } = useAuth();
   const conversations = useMemo(
-    () => conversationData.userId === user?.id ? conversationData.items : [],
+    () => (conversationData.userId === user?.id ? conversationData.items : []),
     [conversationData.items, conversationData.userId, user?.id],
   );
-  const conversationError = conversationData.userId === user?.id ? conversationData.error : "";
-  const isLoadingConversations = Boolean(user && (!isReady || conversationData.userId !== user.id));
+  const conversationError =
+    conversationData.userId === user?.id ? conversationData.error : "";
+  const isLoadingConversations = Boolean(
+    user && (!isReady || conversationData.userId !== user.id),
+  );
   const activeConversation = useMemo(
     () => conversations.find((conversation) => conversation.id === activeId),
     [activeId, conversations],
@@ -29,7 +33,8 @@ function AuthenticatedLayout() {
   useEffect(() => {
     let isMounted = true;
     const checkApi = () => {
-      api.health()
+      api
+        .health()
         .then(() => isMounted && setApiStatus("online"))
         .catch(() => isMounted && setApiStatus("offline"));
     };
@@ -45,19 +50,24 @@ function AuthenticatedLayout() {
     if (!isReady || !user) return;
 
     let isMounted = true;
-    api.conversations()
+    api
+      .conversations()
       .then((items) => {
         if (!isMounted) return;
         setConversationData({ userId: user.id, items, error: "" });
         setActiveId((currentId) =>
           items.some((item) => item.id === currentId)
             ? currentId
-            : items[0]?.id ?? null,
+            : (items[0]?.id ?? null),
         );
       })
       .catch((error) => {
         if (isMounted) {
-          setConversationData({ userId: user.id, items: [], error: error.message });
+          setConversationData({
+            userId: user.id,
+            items: [],
+            error: error.message,
+          });
         }
       });
 
@@ -107,8 +117,8 @@ function AuthenticatedLayout() {
 
   const apiStatusLabel = {
     checking: "Vérification...",
-    online: "API disponible",
-    offline: "API hors ligne",
+    online: "Actif",
+    offline: "Hors ligne",
   }[apiStatus];
 
   return (
@@ -118,20 +128,24 @@ function AuthenticatedLayout() {
           <button
             type="button"
             onClick={() => setIsDrawerOpen((isOpen) => !isOpen)}
-            aria-label={isDrawerOpen ? "Fermer les discussions" : "Ouvrir les discussions"}
+            aria-label={
+              isDrawerOpen ? "Fermer les discussions" : "Ouvrir les discussions"
+            }
             aria-expanded={isDrawerOpen}
             className="grid h-9 w-9 place-items-center rounded-xl border border-white/10 text-slate-300 transition hover:bg-white/[0.06] md:hidden"
           >
             {isDrawerOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
           <Link to="/" className="flex items-center gap-3">
-            <div className="grid h-9 w-9 place-items-center rounded-xl bg-blue-500/15 text-blue-300">
-              <Sparkles size={18} />
-            </div>
+            <img src={logo} alt="" className="h-6 w-6" />
             <div>
               <p className="text-sm font-semibold tracking-tight">Nexa AI</p>
-              <p className={`flex items-center gap-1.5 text-xs ${apiStatus === "online" ? "text-emerald-300" : apiStatus === "offline" ? "text-amber-300" : "text-slate-400"}`}>
-                <span className={`h-1.5 w-1.5 rounded-full ${apiStatus === "online" ? "bg-emerald-400" : apiStatus === "offline" ? "bg-amber-400" : "bg-slate-500"}`} />
+              <p
+                className={`flex items-center gap-1.5 text-xs ${apiStatus === "online" ? "text-emerald-300" : apiStatus === "offline" ? "text-amber-300" : "text-slate-400"}`}
+              >
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${apiStatus === "online" ? "bg-emerald-400" : apiStatus === "offline" ? "bg-amber-400" : "bg-slate-500"}`}
+                />
                 {apiStatusLabel}
               </p>
             </div>
@@ -140,7 +154,7 @@ function AuthenticatedLayout() {
 
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-2.5 rounded-xl border border-white/[0.08] bg-white/[0.035] py-1.5 pl-1.5 pr-3">
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-linear-to-br from-blue-400 to-violet-500 text-xs font-semibold text-white">
+            <span className="grid h-8 w-8 place-items-center rounded-lg border border-blue-300/10 bg-blue-500/20 text-xs font-semibold text-blue-100">
               {(user?.username?.[0] ?? "?").toUpperCase()}
             </span>
             <span className="hidden text-left sm:block">
