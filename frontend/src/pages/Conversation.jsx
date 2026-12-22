@@ -2,6 +2,7 @@ import {
   ArrowUp,
   Bot,
   Copy,
+  LoaderCircle,
   MessageSquare,
   Sparkles,
 } from "lucide-react";
@@ -35,6 +36,8 @@ function Conversation() {
     activeId && user && !activeConversation?.isDraft && !isCurrentMessageData,
   );
   const [isSending, setIsSending] = useState(false);
+  const [pendingMessage, setPendingMessage] = useState("");
+  const [pendingConversationKey, setPendingConversationKey] = useState(null);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState("");
   const messagesRef = useRef(null);
@@ -62,7 +65,7 @@ function Conversation() {
     if (!isLoading && messagesRef.current) {
       messagesRef.current.scrollTop = messagesRef.current.scrollHeight;
     }
-  }, [activeId, isLoading, messages]);
+  }, [activeId, isLoading, isSending, messages, pendingMessage]);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -71,6 +74,9 @@ function Conversation() {
 
     setError("");
     setIsSending(true);
+    setPendingMessage(content);
+    setPendingConversationKey(activeId ?? "new");
+    setDraft("");
     let conversation = activeConversation;
     const replaceId = conversation?.isDraft ? conversation.id : null;
     let shouldUpsertConversation = false;
@@ -103,11 +109,13 @@ function Conversation() {
         ],
         error: "",
       }));
-      setDraft("");
+      setPendingMessage("");
       if (shouldUpsertConversation) {
         onConversationUpsert(conversation, replaceId);
       }
     } catch (requestError) {
+      setPendingMessage("");
+      setDraft(content);
       if (shouldUpsertConversation) {
         onConversationUpsert(conversation, replaceId);
       }
@@ -231,14 +239,29 @@ function Conversation() {
                 </article>
               ),
             )}
-            {isSending && (
-              <div className="flex items-center gap-3 text-sm text-slate-400">
-                <span className="grid h-9 w-9 place-items-center rounded-xl bg-blue-500/15 text-blue-300">
-                  <Bot size={18} />
-                </span>
-                Nexa AI répond...
-              </div>
-            )}
+          </div>
+        )}
+
+        {pendingMessage && pendingConversationKey === (activeId ?? "new") && (
+          <div className="ml-auto mt-8 max-w-[90%] whitespace-pre-wrap rounded-2xl rounded-br-md border border-blue-300/10 bg-blue-500/10 px-4 py-3.5 text-sm leading-6 text-blue-50 sm:max-w-[78%] sm:px-5">
+            {pendingMessage}
+          </div>
+        )}
+        {isSending && pendingConversationKey === (activeId ?? "new") && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="mt-5 flex items-center gap-3 rounded-2xl border border-white/[0.07] bg-[#101728] px-4 py-3 text-sm text-slate-300"
+          >
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-blue-500/15 text-blue-300">
+              <LoaderCircle size={17} className="motion-safe:animate-spin motion-reduce:animate-none" />
+            </span>
+            <span>Nexa AI prépare sa réponse...</span>
+            <span className="ml-auto flex gap-1" aria-hidden="true">
+              <i className="h-1.5 w-1.5 animate-pulse rounded-full bg-blue-400" />
+              <i className="h-1.5 w-1.5 animate-pulse rounded-full bg-blue-400 [animation-delay:150ms]" />
+              <i className="h-1.5 w-1.5 animate-pulse rounded-full bg-blue-400 [animation-delay:300ms]" />
+            </span>
           </div>
         )}
       </div>
