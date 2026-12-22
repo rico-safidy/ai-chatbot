@@ -9,13 +9,15 @@ venv/
 env/
 
 # Fichiers Python générés
-__pycache__/
-*.py[cod]
+**/__pycache__/
+**/*.py[cod]
 *$py.class
 
 # Django
 *.log
 local_settings.py
+/db.sqlite3
+/db.sqlite3-*
 *.sqlite3
 *.sqlite3-*
 media/
