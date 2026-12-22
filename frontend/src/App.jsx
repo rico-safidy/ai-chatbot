@@ -4,6 +4,7 @@ import AuthenticatedLayout from "./components/layouts/AuthenticatedLayout";
 import Conversation from "./pages/Conversation";
 import Home from "./pages/Home";
 import { AuthProvider } from "./context/AuthContext";
+import RequireAuth from "./components/auth/RequireAuth";
 
 function App() {
   return (
@@ -14,7 +15,13 @@ function App() {
             <Route element={<GuestLayout />}>
               <Route path="/" element={<Home />} />
             </Route>
-            <Route element={<AuthenticatedLayout />}>
+          <Route
+            element={
+              <RequireAuth>
+                <AuthenticatedLayout />
+              </RequireAuth>
+            }
+          >
               <Route path="/conversation" element={<Conversation />} />
             </Route>
           </Routes>
