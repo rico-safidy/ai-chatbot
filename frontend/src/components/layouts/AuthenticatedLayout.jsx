@@ -1,34 +1,105 @@
-import { CircleUserRound, Menu, Sparkles, X } from "lucide-react";
-import { useMemo, useState } from "react";
+import { CircleUserRound, LogOut, Menu, Sparkles, X } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, Outlet } from "react-router-dom";
 import ConversationSidebar from "../conversation/ConversationSidebar";
-
-const initialConversations = [];
+import { useAuth } from "../../context/useAuth";
+import { api } from "../../services/api";
 
 function AuthenticatedLayout() {
-  const [conversations, setConversations] = useState(initialConversations);
+  const [conversationData, setConversationData] = useState({
+    userId: null,
+    items: [],
+    error: "",
+  });
   const [activeId, setActiveId] = useState(null);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [apiStatus, setApiStatus] = useState("checking");
+  const { user, isReady, requestLogout } = useAuth();
+  const conversations = useMemo(
+    () => conversationData.userId === user?.id ? conversationData.items : [],
+    [conversationData.items, conversationData.userId, user?.id],
+  );
+  const conversationError = conversationData.userId === user?.id ? conversationData.error : "";
+  const isLoadingConversations = Boolean(user && (!isReady || conversationData.userId !== user.id));
   const activeConversation = useMemo(
     () => conversations.find((conversation) => conversation.id === activeId),
     [activeId, conversations],
   );
 
-  const handleNewConversation = () => {
-    const newConversation = {
-      id: `conversation-${Date.now()}`,
-      title: "Nouvelle discussion",
+  useEffect(() => {
+    let isMounted = true;
+    const checkApi = () => {
+      api.health()
+        .then(() => isMounted && setApiStatus("online"))
+        .catch(() => isMounted && setApiStatus("offline"));
     };
+    checkApi();
+    const intervalId = window.setInterval(checkApi, 30_000);
+    return () => {
+      isMounted = false;
+      window.clearInterval(intervalId);
+    };
+  }, []);
 
-    setConversations((current) => [newConversation, ...current]);
-    setActiveId(newConversation.id);
-    setIsDrawerOpen(false);
+  useEffect(() => {
+    if (!isReady || !user) return;
+
+    let isMounted = true;
+    api.conversations()
+      .then((items) => {
+        if (!isMounted) return;
+        setConversationData({ userId: user.id, items, error: "" });
+        setActiveId((currentId) =>
+          items.some((item) => item.id === currentId)
+            ? currentId
+            : items[0]?.id ?? null,
+        );
+      })
+      .catch((error) => {
+        if (isMounted) {
+          setConversationData({ userId: user.id, items: [], error: error.message });
+        }
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [isReady, user]);
+
+  const handleNewConversation = async () => {
+    if (!user) {
+      setConversationData((current) => ({
+        ...current,
+        error: "Connectez-vous depuis l’accueil pour créer une discussion.",
+      }));
+      setIsDrawerOpen(false);
+      return;
+    }
+
+    try {
+      const conversation = await api.createConversation("Nouvelle discussion");
+      setConversationData((current) => ({
+        userId: user.id,
+        items: [conversation, ...current.items],
+        error: "",
+      }));
+      setActiveId(conversation.id);
+      setIsDrawerOpen(false);
+    } catch (error) {
+      setConversationData((current) => ({ ...current, error: error.message }));
+    }
   };
 
   const handleSelectConversation = (conversationId) => {
     setActiveId(conversationId);
     setIsDrawerOpen(false);
   };
+
+  const apiStatusLabel = {
+    checking: "Vérification...",
+    online: "API disponible",
+    offline: "API hors ligne",
+  }[apiStatus];
 
   return (
     <div className="flex h-screen h-dvh flex-col overflow-hidden bg-[#080d1b] text-white">
@@ -37,43 +108,53 @@ function AuthenticatedLayout() {
           <button
             type="button"
             onClick={() => setIsDrawerOpen((isOpen) => !isOpen)}
-            aria-label={
-              isDrawerOpen ? "Fermer les discussions" : "Ouvrir les discussions"
-            }
+            aria-label={isDrawerOpen ? "Fermer les discussions" : "Ouvrir les discussions"}
             aria-expanded={isDrawerOpen}
             className="grid h-9 w-9 place-items-center rounded-xl border border-white/10 text-slate-300 transition hover:bg-white/[0.06] md:hidden"
           >
             {isDrawerOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
-          <Link to={"/"} className="flex items-center gap-3">
+          <Link to="/" className="flex items-center gap-3">
             <div className="grid h-9 w-9 place-items-center rounded-xl bg-blue-500/15 text-blue-300">
               <Sparkles size={18} />
             </div>
             <div>
               <p className="text-sm font-semibold tracking-tight">Nexa AI</p>
-              <p className="flex items-center gap-1.5 text-xs text-emerald-300">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                Actif
+              <p className={`flex items-center gap-1.5 text-xs ${apiStatus === "online" ? "text-emerald-300" : apiStatus === "offline" ? "text-amber-300" : "text-slate-400"}`}>
+                <span className={`h-1.5 w-1.5 rounded-full ${apiStatus === "online" ? "bg-emerald-400" : apiStatus === "offline" ? "bg-amber-400" : "bg-slate-500"}`} />
+                {apiStatusLabel}
               </p>
             </div>
           </Link>
         </div>
 
-        <button
-          type="button"
-          className="flex items-center gap-2.5 rounded-xl border border-white/[0.08] bg-white/[0.035] py-1.5 pl-1.5 pr-3 transition hover:border-white/15 hover:bg-white/[0.06]"
-        >
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-linear-to-br from-blue-400 to-violet-500 text-xs font-semibold text-white">
-            U
-          </span>
-          <span className="hidden text-left sm:block">
-            <span className="block text-xs font-medium text-slate-200">
-              Utilisateur
+        <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5 rounded-xl border border-white/[0.08] bg-white/[0.035] py-1.5 pl-1.5 pr-3">
+            <span className="grid h-8 w-8 place-items-center rounded-lg bg-linear-to-br from-blue-400 to-violet-500 text-xs font-semibold text-white">
+              {(user?.username?.[0] ?? "?").toUpperCase()}
             </span>
-            <span className="block text-[11px] text-slate-500">Profil</span>
-          </span>
-          <CircleUserRound size={16} className="text-slate-500 sm:hidden" />
-        </button>
+            <span className="hidden text-left sm:block">
+              <span className="block text-xs font-medium text-slate-200">
+                {user?.username ?? "Non connecté"}
+              </span>
+              <span className="block max-w-40 truncate text-[11px] text-slate-500">
+                {user?.email ?? "Profil"}
+              </span>
+            </span>
+            <CircleUserRound size={16} className="text-slate-500 sm:hidden" />
+          </div>
+          {user && (
+            <button
+              type="button"
+              onClick={requestLogout}
+              aria-label="Se déconnecter"
+              title="Se déconnecter"
+              className="grid h-9 w-9 place-items-center rounded-xl border border-white/10 text-slate-400 transition hover:border-red-300/20 hover:bg-red-400/10 hover:text-red-200"
+            >
+              <LogOut size={16} />
+            </button>
+          )}
+        </div>
       </header>
 
       <div className="relative flex min-h-0 flex-1">
@@ -82,6 +163,8 @@ function AuthenticatedLayout() {
           activeId={activeId}
           onSelect={handleSelectConversation}
           onNew={handleNewConversation}
+          isLoading={isLoadingConversations || !isReady}
+          error={conversationError}
           className="hidden md:block"
         />
         {isDrawerOpen && (
@@ -91,6 +174,8 @@ function AuthenticatedLayout() {
               activeId={activeId}
               onSelect={handleSelectConversation}
               onNew={handleNewConversation}
+              isLoading={isLoadingConversations || !isReady}
+              error={conversationError}
               className="w-[min(19rem,85vw)] border-r shadow-2xl shadow-black/40"
             />
             <button
@@ -102,7 +187,9 @@ function AuthenticatedLayout() {
           </div>
         )}
         <main className="min-h-0 min-w-0 flex-1 overflow-hidden">
-          <Outlet context={{ activeConversation, activeId }} />
+          <Outlet
+            context={{ activeConversation, activeId, user, isReady, conversationError }}
+          />
         </main>
       </div>
     </div>

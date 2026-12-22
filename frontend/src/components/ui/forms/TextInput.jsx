@@ -4,8 +4,10 @@ function TextInput({
   label = "",
   type = "text",
   placeholder = "",
-  value = "",
-  onChange = () => {},
+  value,
+  onChange,
+  autoComplete,
+  required = false,
 }) {
   return (
     <fieldset className="fieldset gap-2">
@@ -21,6 +23,8 @@ function TextInput({
           placeholder={placeholder}
           value={value}
           onChange={onChange}
+          autoComplete={autoComplete}
+          required={required}
         />
       </label>
     </fieldset>
