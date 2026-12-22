@@ -1,4 +1,5 @@
-import { ArrowUp, MessageCircle, Sparkles } from "lucide-react";
+import { ArrowUp } from "lucide-react";
+import logo from "../../../public/favicon.svg";
 
 function ConversationPreview() {
   return (
@@ -11,9 +12,7 @@ function ConversationPreview() {
         <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#101728]/95 text-left shadow-2xl shadow-black/40 ring-1 ring-white/4 sm:rounded-3xl">
           <div className="flex items-center justify-between border-b border-white/[0.07] px-5 py-4 sm:px-7">
             <div className="flex items-center gap-3">
-              <div className="grid h-9 w-9 place-items-center rounded-xl bg-blue-500/15 text-blue-300">
-                <Sparkles size={18} />
-              </div>
+              <img src={logo} alt="" className="h-5 w-5" />
               <div className="h-2 w-24 rounded-full bg-slate-500/50" />
             </div>
             <div className="flex gap-1.5">
@@ -29,9 +28,7 @@ function ConversationPreview() {
               <span className="h-2 w-12 rounded-full bg-blue-200/30" />
             </div>
             <div className="flex gap-3 sm:gap-4">
-              <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-linear-to-br from-blue-400 to-violet-500 text-white shadow-lg shadow-blue-500/20">
-                <MessageCircle size={17} />
-              </div>
+              <img src={logo} alt="" className="h-5 w-5" />
               <div className="min-w-0 flex-1 space-y-3 rounded-2xl rounded-tl-md border border-white/6 bg-white/[0.035] p-4 sm:p-5">
                 <div className="h-2 w-11/12 rounded-full bg-slate-400/45" />
                 <div className="h-2 w-full rounded-full bg-slate-400/30" />
